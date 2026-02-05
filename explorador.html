@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explora por Pregunta - Meditaciones Modernas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .header h1 {
+            color: #1a1a2e;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            color: #666;
+            font-size: 1.1em;
+        }
+        
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        
+        .category-btn {
+            padding: 10px 20px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+            color: #666;
+        }
+        
+        .category-btn:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .category-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-color: transparent;
+            color: white;
+        }
+        
+        .questions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .question-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-decoration: none;
+            display: block;
+            border-left: 4px solid transparent;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.12);
+        }
+        
+        .question-card.filosofia { border-left-color: #9b59b6; }
+        .question-card.universo { border-left-color: #3498db; }
+        .question-card.biologia { border-left-color: #27ae60; }
+        .question-card.sociedad { border-left-color: #e67e22; }
+        .question-card.emociones { border-left-color: #e74c3c; }
+        .question-card.ciencia { border-left-color: #1abc9c; }
+        .question-card.salud { border-left-color: #f39c12; }
+        .question-card.bitacora { border-left-color: #8e44ad; }
+        
+        .question-card .emoji {
+            font-size: 2em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        
+        .question-card h3 {
+            color: #1a1a2e;
+            font-size: 1.15em;
+            line-height: 1.4;
+            margin-bottom: 10px;
+        }
+        
+        .question-card .category-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #f0f0f0;
+            border-radius: 15px;
+            font-size: 0.75em;
+            color: #666;
+        }
+        
+        .question-card .arrow {
+            float: right;
+            color: #667eea;
+            font-size: 1.2em;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .question-card:hover .arrow {
+            opacity: 1;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 600px) {
+            .questions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 1.6em;
+            }
+            
+            .categories {
+                gap: 8px;
+            }
+            
+            .category-btn {
+                padding: 8px 15px;
+                font-size: 0.85em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🤔 ¿Qué te preguntás hoy?</h1>
+            <p>Elegí una pregunta y empezá a explorar</p>
+        </div>
+        
+        <div class="categories">
+            <button class="category-btn active" data-filter="all">Todas</button>
+            <button class="category-btn" data-filter="filosofia">🔮 Filosofía</button>
+            <button class="category-btn" data-filter="universo">🌌 Universo</button>
+            <button class="category-btn" data-filter="biologia">🧬 Biología</button>
+            <button class="category-btn" data-filter="sociedad">🌍 Sociedad</button>
+            <button class="category-btn" data-filter="emociones">❤️ Emociones</button>
+            <button class="category-btn" data-filter="ciencia">🔬 Ciencia</button>
+            <button class="category-btn" data-filter="salud">🏃 Salud</button>
+        </div>
+        
+        <div class="questions-grid" id="questions-grid">
+            <!-- Las preguntas se cargan dinámicamente -->
+        </div>
+    </div>
+    
+    <script>
+        const questions = [
+            // FILOSOFÍA
+            { emoji: "🎯", question: "¿Cuál es el sentido de la vida?", url: "https://meditacionesmodernas.com/2025/05/01/el-sentido-de-la-vida/", category: "filosofia", tag: "Filosofía profunda" },
+            { emoji: "🎲", question: "¿Tenemos libre albedrío o todo está determinado?", url: "https://meditacionesmodernas.com/2025/05/01/determinismo-y-libre-albedrio-somos-duenos-de-nuestras-decisiones/", category: "filosofia", tag: "Filosofía profunda" },
+            { emoji: "⚖️", question: "¿Qué es la justicia?", url: "https://meditacionesmodernas.com/2026/01/21/que-es-la-justicia/", category: "filosofia", tag: "Filosofía profunda" },
+            { emoji: "🪞", question: "¿Somos siempre la misma persona?", url: "https://meditacionesmodernas.com/2025/09/01/la-identidad-somos-siempre-los-mismos/", category: "filosofia", tag: "Filosofía profunda" },
+            { emoji: "📈", question: "¿Existe el progreso objetivo?", url: "https://meditacionesmodernas.com/2025/10/29/existe-el-progreso-objetivo/", category: "filosofia", tag: "Filosofía profunda" },
+            { emoji: "🏛️", question: "¿Qué pensaban los filósofos occidentales?", url: "https://meditacionesmodernas.com/2025/08/26/historia-de-la-filosofia-occidental/", category: "filosofia", tag: "Filosofía profunda" },
+            { emoji: "☯️", question: "¿Qué enseña la filosofía oriental?", url: "https://meditacionesmodernas.com/2025/08/27/historia-de-la-filosofia-oriental/", category: "filosofia", tag: "Filosofía profunda" },
+            { emoji: "🎨", question: "¿La belleza es objetiva o subjetiva?", url: "https://meditacionesmodernas.com/2025/12/13/la-belleza-y-la-estetica-son-objetivas-o-subjetivas/", category: "filosofia", tag: "Filosofía profunda" },
+            
+            // UNIVERSO Y REALIDAD
+            { emoji: "⏳", question: "¿El tiempo es circular o lineal?", url: "https://meditacionesmodernas.com/2025/08/18/y-si-el-tiempo-es-circular-en-vez-de-lineal/", category: "universo", tag: "Universo y realidad" },
+            { emoji: "🌀", question: "¿Por qué todo está en movimiento?", url: "https://meditacionesmodernas.com/2026/01/27/por-que-todo-en-el-universo-esta-en-movimiento/", category: "universo", tag: "Universo y realidad" },
+            { emoji: "🔗", question: "¿Existe una teoría del todo?", url: "https://meditacionesmodernas.com/2025/04/30/la-teoria-del-todo/", category: "universo", tag: "Universo y realidad" },
+            { emoji: "💥", question: "¿Cómo terminará el universo?", url: "https://meditacionesmodernas.com/2025/05/01/%f0%9f%8c%8c-el-fin-del-universo-como-y-cuando-terminara-todo/", category: "universo", tag: "Universo y realidad" },
+            { emoji: "🎚️", question: "¿Por qué las constantes parecen 'ajustadas' para la vida?", url: "https://meditacionesmodernas.com/2026/01/09/principio-antropico-y-ajuste-fino-por-que-las-constantes-parecen-sintonizadas-para-la-vida/", category: "universo", tag: "Universo y realidad" },
+            { emoji: "❓", question: "¿Por qué hay algo en vez de nada?", url: "https://meditacionesmodernas.com/2025/05/12/por-que-hay-algo-en-vez-de-nada/", category: "universo", tag: "Universo y realidad" },
+            { emoji: "🌊", question: "¿Todo es materia, energía o información?", url: "https://meditacionesmodernas.com/2025/10/18/el-universo-es-materia-energia-o-informacion/", category: "universo", tag: "Universo y realidad" },
+            
+            // BIOLOGÍA Y EVOLUCIÓN
+            { emoji: "🧫", question: "¿Cómo surgió la vida?", url: "https://meditacionesmodernas.com/2026/01/03/abiogenesis-como-surgio-la-vida-en-el-planeta/", category: "biologia", tag: "Biología y evolución" },
+            { emoji: "😇", question: "¿Somos egoístas o altruistas por naturaleza?", url: "https://meditacionesmodernas.com/2025/05/21/somos-egoistas-o-altruistas-por-naturaleza/", category: "biologia", tag: "Biología y evolución" },
+            { emoji: "🦎", question: "¿Cómo funciona la evolución?", url: "https://meditacionesmodernas.com/2025/06/09/evolucion-reproduccion-y-supervivencia/", category: "biologia", tag: "Biología y evolución" },
+            { emoji: "🧠", question: "¿Qué nos hace únicos como especie?", url: "https://meditacionesmodernas.com/2025/07/26/que-nos-diferencia-del-resto-de-las-especies/", category: "biologia", tag: "Biología y evolución" },
+            { emoji: "👽", question: "¿Estamos solos en el universo?", url: "https://meditacionesmodernas.com/2025/08/12/explorando-la-vida-extraterrestre/", category: "biologia", tag: "Biología y evolución" },
+            { emoji: "🧬", question: "¿Qué es el ADN y por qué importa?", url: "https://meditacionesmodernas.com/2025/06/28/todos-hechos-de-lo-mismo-la-sorprendente-unidad-de-la-vida/", category: "biologia", tag: "Biología y evolución" },
+            { emoji: "♾️", question: "¿Podremos ser inmortales?", url: "https://meditacionesmodernas.com/2025/08/05/podremos-ser-inmortales-biologicamente/", category: "biologia", tag: "Biología y evolución" },
+            
+            // SOCIEDAD Y CULTURA
+            { emoji: "📜", question: "¿Qué son las ficciones colectivas?", url: "https://meditacionesmodernas.com/2025/08/07/ficciones-colectivas/", category: "sociedad", tag: "Sociedad y cultura" },
+            { emoji: "🤝", question: "¿Qué nos une a todos los humanos?", url: "https://meditacionesmodernas.com/2026/01/17/lo-que-nos-une-a-todos-los-seres-humanos/", category: "sociedad", tag: "Sociedad y cultura" },
+            { emoji: "💰", question: "¿Cómo evolucionaron los sistemas económicos?", url: "https://meditacionesmodernas.com/2025/09/21/modelos-economicos-a-lo-largo-de-la-historia/", category: "sociedad", tag: "Sociedad y cultura" },
+            { emoji: "🏆", question: "¿Existen culturas superiores a otras?", url: "https://meditacionesmodernas.com/2025/09/24/existen-culturas-superiores-a-otras/", category: "sociedad", tag: "Sociedad y cultura" },
+            { emoji: "🎮", question: "¿Qué enseña la teoría de juegos?", url: "https://meditacionesmodernas.com/2026/02/01/teoria-de-juegos/", category: "sociedad", tag: "Sociedad y cultura" },
+            { emoji: "🙏", question: "¿Existe Dios?", url: "https://meditacionesmodernas.com/2025/05/02/existe-dios-un-viaje-por-la-historia-las-religiones-y-la-ciencia/", category: "sociedad", tag: "Sociedad y cultura" },
+            { emoji: "📱", question: "¿Cómo evolucionó la transmisión de información?", url: "https://meditacionesmodernas.com/2025/05/02/transmision-de-informacion/", category: "sociedad", tag: "Sociedad y cultura" },
+            
+            // EMOCIONES
+            { emoji: "💵", question: "¿El dinero da la felicidad?", url: "https://meditacionesmodernas.com/2025/05/02/el-dinero-da-la-felicidad/", category: "emociones", tag: "Emociones humanas" },
+            { emoji: "😊", question: "¿Cómo ser más feliz?", url: "https://meditacionesmodernas.com/2025/06/25/estrategias-mentales-para-ser-mas-feliz/", category: "emociones", tag: "Emociones humanas" },
+            { emoji: "🔄", question: "¿Por qué cuesta tanto cambiar?", url: "https://meditacionesmodernas.com/2025/06/19/por-que-cuesta-tanto-cambiar/", category: "emociones", tag: "Emociones humanas" },
+            { emoji: "⚓", question: "¿Cómo mantener tus valores en el caos?", url: "https://meditacionesmodernas.com/2025/07/22/cuando-todo-se-tambalea-los-valores-son-el-ancla/", category: "emociones", tag: "Emociones humanas" },
+            { emoji: "😨", question: "¿El miedo es enemigo o aliado?", url: "https://meditacionesmodernas.com/2025/07/12/miedo-enemigo-o-aliado/", category: "emociones", tag: "Emociones humanas" },
+            { emoji: "🧭", question: "¿Cómo encontrar rumbo cuando estás perdido?", url: "https://meditacionesmodernas.com/2025/05/21/como-encontrar-el-rumbo-en-momentos-dificiles/", category: "emociones", tag: "Emociones humanas" },
+            
+            // CIENCIA Y CONOCIMIENTO
+            { emoji: "🚧", question: "¿Cuáles son los límites del conocimiento?", url: "https://meditacionesmodernas.com/2026/01/24/cuales-son-los-limites-del-conocimiento-humano/", category: "ciencia", tag: "Conocimiento y ciencia" },
+            { emoji: "📚", question: "¿Cómo evolucionó el pensamiento científico?", url: "https://meditacionesmodernas.com/2025/12/31/la-ciencia-como-traduccion-del-universo/", category: "ciencia", tag: "Conocimiento y ciencia" },
+            { emoji: "🔢", question: "¿Las matemáticas se inventan o descubren?", url: "https://meditacionesmodernas.com/2025/05/12/las-matematicas-se-inventan-o-se-descubren/", category: "ciencia", tag: "Conocimiento y ciencia" },
+            { emoji: "🤔", question: "¿Cómo desarrollar pensamiento crítico?", url: "https://meditacionesmodernas.com/2025/05/02/pensamiento-critico/", category: "ciencia", tag: "Conocimiento y ciencia" },
+            { emoji: "🎓", question: "¿Qué es la inteligencia?", url: "https://meditacionesmodernas.com/2025/05/02/inteligencia-mas-alla-del-ci/", category: "ciencia", tag: "Conocimiento y ciencia" },
+            
+            // SALUD
+            { emoji: "🧘", question: "¿Sirve el mindfulness?", url: "https://meditacionesmodernas.com/2025/04/28/mindfulness-y-bienestar/", category: "salud", tag: "Salud, mente y conciencia" },
+            { emoji: "😴", question: "¿Por qué es tan importante dormir bien?", url: "https://meditacionesmodernas.com/2025/04/29/sueno-y-salud/", category: "salud", tag: "Salud, mente y conciencia" },
+            { emoji: "🏋️", question: "¿Cómo influye el ejercicio en la longevidad?", url: "https://meditacionesmodernas.com/2025/04/28/ritmos-biologicos-y-ejercicio/", category: "salud", tag: "Salud, mente y conciencia" },
+            { emoji: "🥗", question: "¿Cuál es la mejor alimentación?", url: "https://meditacionesmodernas.com/2025/04/28/nutricion-evolutiva/", category: "salud", tag: "Salud, mente y conciencia" },
+        ];
+        
+        function renderQuestions(filter = 'all') {
+            const grid = document.getElementById('questions-grid');
+            grid.innerHTML = '';
+            
+            const filtered = filter === 'all' 
+                ? questions 
+                : questions.filter(q => q.category === filter);
+            
+            filtered.forEach(q => {
+                const card = document.createElement('a');
+                card.href = q.url;
+                card.target = '_blank';
+                card.className = `question-card ${q.category}`;
+                card.innerHTML = `
+                    <span class="emoji">${q.emoji}</span>
+                    <h3>${q.question}</h3>
+                    <span class="category-tag">${q.tag}</span>
+                    <span class="arrow">→</span>
+                `;
+                grid.appendChild(card);
+            });
+        }
+        
+        // Event listeners para filtros
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                renderQuestions(this.dataset.filter);
+            });
+        });
+        
+        // Render inicial
+        renderQuestions();
+    </script>
+</body>
+</html>

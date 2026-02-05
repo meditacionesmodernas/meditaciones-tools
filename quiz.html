@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¿Qué artículo deberías leer? - Meditaciones Modernas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quiz-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+        
+        .quiz-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .quiz-header h1 {
+            color: #1a1a2e;
+            font-size: 1.8em;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-header p {
+            color: #666;
+            font-size: 1em;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+        
+        .question {
+            display: none;
+        }
+        
+        .question.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question h2 {
+            color: #1a1a2e;
+            font-size: 1.3em;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 18px 20px;
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1em;
+            color: #333;
+            text-align: left;
+        }
+        
+        .option:hover {
+            border-color: #667eea;
+            background: #f0f0ff;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+        }
+        
+        .results.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .results h2 {
+            color: #1a1a2e;
+            margin-bottom: 10px;
+        }
+        
+        .results .subtitle {
+            color: #666;
+            margin-bottom: 25px;
+        }
+        
+        .recommendation {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .recommendation h3 {
+            color: white;
+            font-size: 1.2em;
+            margin-bottom: 15px;
+            line-height: 1.4;
+        }
+        
+        .recommendation a {
+            display: inline-block;
+            background: white;
+            color: #667eea;
+            padding: 12px 25px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s ease;
+        }
+        
+        .recommendation a:hover {
+            transform: scale(1.05);
+        }
+        
+        .more-recommendations {
+            margin-top: 25px;
+            text-align: left;
+        }
+        
+        .more-recommendations h4 {
+            color: #1a1a2e;
+            margin-bottom: 15px;
+            font-size: 1em;
+        }
+        
+        .more-recommendations ul {
+            list-style: none;
+        }
+        
+        .more-recommendations li {
+            padding: 12px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .more-recommendations a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 0.95em;
+        }
+        
+        .more-recommendations a:hover {
+            text-decoration: underline;
+        }
+        
+        .restart-btn {
+            margin-top: 25px;
+            padding: 12px 30px;
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s ease;
+        }
+        
+        .restart-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .category-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            margin-bottom: 10px;
+        }
+        
+        /* Embed mode - para WordPress */
+        .embed-mode {
+            background: transparent;
+            min-height: auto;
+            padding: 0;
+        }
+        
+        .embed-mode .quiz-container {
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <div class="quiz-header">
+            <h1>🧠 ¿Qué artículo deberías leer?</h1>
+            <p>Respondé 4 preguntas y te recomiendo el artículo perfecto para vos</p>
+        </div>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progress" style="width: 0%"></div>
+        </div>
+        
+        <!-- Pregunta 1 -->
+        <div class="question active" data-question="1">
+            <h2>¿Qué tipo de preguntas te quitan el sueño?</h2>
+            <div class="options">
+                <div class="option" data-value="existencial">🌌 Las grandes preguntas: ¿Qué sentido tiene todo? ¿Por qué existimos?</div>
+                <div class="option" data-value="practico">💡 Cómo vivir mejor: ser más feliz, tomar mejores decisiones</div>
+                <div class="option" data-value="cientifico">🔬 Entender cómo funciona el universo y la naturaleza</div>
+                <div class="option" data-value="social">🌍 Cómo funciona la sociedad, la economía, la cultura</div>
+            </div>
+        </div>
+        
+        <!-- Pregunta 2 -->
+        <div class="question" data-question="2">
+            <h2>Cuando leés algo, preferís que sea:</h2>
+            <div class="options">
+                <div class="option" data-value="profundo">📚 Profundo y filosófico, que me haga pensar días</div>
+                <div class="option" data-value="aplicable">🛠️ Práctico y aplicable a mi vida diaria</div>
+                <div class="option" data-value="sorprendente">🤯 Sorprendente, que cambie mi forma de ver las cosas</div>
+                <div class="option" data-value="historico">📜 Que me cuente una historia o evolución de algo</div>
+            </div>
+        </div>
+        
+        <!-- Pregunta 3 -->
+        <div class="question" data-question="3">
+            <h2>¿Cuál de estos temas te atrae más ahora mismo?</h2>
+            <div class="options">
+                <div class="option" data-value="tiempo">⏳ El tiempo, la realidad, el universo</div>
+                <div class="option" data-value="mente">🧠 La mente, las emociones, la conciencia</div>
+                <div class="option" data-value="vida">🧬 La vida, la evolución, la biología</div>
+                <div class="option" data-value="humanidad">👥 La humanidad, la historia, el futuro</div>
+            </div>
+        </div>
+        
+        <!-- Pregunta 4 -->
+        <div class="question" data-question="4">
+            <h2>¿Cómo te sentís últimamente?</h2>
+            <div class="options">
+                <div class="option" data-value="curioso">🔍 Curioso/a, con ganas de aprender cosas nuevas</div>
+                <div class="option" data-value="reflexivo">🪷 Reflexivo/a, necesito pausar y pensar</div>
+                <div class="option" data-value="inquieto">⚡ Inquieto/a, buscando respuestas o dirección</div>
+                <div class="option" data-value="abierto">🌈 Abierto/a a que me sorprendan</div>
+            </div>
+        </div>
+        
+        <!-- Resultados -->
+        <div class="results" id="results">
+            <h2>✨ Tu artículo recomendado</h2>
+            <p class="subtitle">Basado en tus respuestas, esto es lo que necesitás leer:</p>
+            
+            <div class="recommendation" id="main-recommendation">
+                <span class="category-tag" id="rec-category"></span>
+                <h3 id="rec-title"></h3>
+                <a id="rec-link" href="#" target="_blank">Leer artículo →</a>
+            </div>
+            
+            <div class="more-recommendations">
+                <h4>📚 También te pueden interesar:</h4>
+                <ul id="more-articles"></ul>
+            </div>
+            
+            <button class="restart-btn" onclick="restartQuiz()">🔄 Volver a empezar</button>
+        </div>
+    </div>
+    
+    <script>
+        // Base de datos de artículos
+        const articles = [
+            // FILOSOFÍA PROFUNDA - Existencial
+            { title: "¿Cuál es el sentido de la vida?", url: "https://meditacionesmodernas.com/2025/05/01/el-sentido-de-la-vida/", category: "Filosofía profunda", tags: ["existencial", "profundo", "mente", "reflexivo"] },
+            { title: "Determinismo o libre albedrío: ¿Somos dueños de nuestras decisiones?", url: "https://meditacionesmodernas.com/2025/05/01/determinismo-y-libre-albedrio-somos-duenos-de-nuestras-decisiones/", category: "Filosofía profunda", tags: ["existencial", "profundo", "mente", "inquieto"] },
+            { title: "¿Qué es la justicia?", url: "https://meditacionesmodernas.com/2026/01/21/que-es-la-justicia/", category: "Filosofía profunda", tags: ["existencial", "profundo", "humanidad", "reflexivo"] },
+            { title: "La identidad: ¿Somos siempre los mismos?", url: "https://meditacionesmodernas.com/2025/09/01/la-identidad-somos-siempre-los-mismos/", category: "Filosofía profunda", tags: ["existencial", "profundo", "mente", "curioso"] },
+            { title: "Historia de la Filosofía Occidental", url: "https://meditacionesmodernas.com/2025/08/26/historia-de-la-filosofia-occidental/", category: "Filosofía profunda", tags: ["existencial", "historico", "humanidad", "curioso"] },
+            { title: "Historia de la filosofía oriental", url: "https://meditacionesmodernas.com/2025/08/27/historia-de-la-filosofia-oriental/", category: "Filosofía profunda", tags: ["existencial", "historico", "mente", "abierto"] },
+            { title: "¿Existe el progreso objetivo?", url: "https://meditacionesmodernas.com/2025/10/29/existe-el-progreso-objetivo/", category: "Filosofía profunda", tags: ["social", "profundo", "humanidad", "reflexivo"] },
+            
+            // UNIVERSO Y REALIDAD
+            { title: "¿Y si el tiempo es circular en vez de lineal?", url: "https://meditacionesmodernas.com/2025/08/18/y-si-el-tiempo-es-circular-en-vez-de-lineal/", category: "Universo y realidad", tags: ["cientifico", "sorprendente", "tiempo", "curioso"] },
+            { title: "¿Por qué todo en el universo está en movimiento?", url: "https://meditacionesmodernas.com/2026/01/27/por-que-todo-en-el-universo-esta-en-movimiento/", category: "Universo y realidad", tags: ["cientifico", "sorprendente", "tiempo", "curioso"] },
+            { title: "La teoría del todo", url: "https://meditacionesmodernas.com/2025/04/30/la-teoria-del-todo/", category: "Universo y realidad", tags: ["cientifico", "profundo", "tiempo", "curioso"] },
+            { title: "¿Cómo será el final del universo?", url: "https://meditacionesmodernas.com/2025/05/01/%f0%9f%8c%8c-el-fin-del-universo-como-y-cuando-terminara-todo/", category: "Universo y realidad", tags: ["cientifico", "sorprendente", "tiempo", "abierto"] },
+            { title: "Principio antrópico y ajuste fino", url: "https://meditacionesmodernas.com/2026/01/09/principio-antropico-y-ajuste-fino-por-que-las-constantes-parecen-sintonizadas-para-la-vida/", category: "Universo y realidad", tags: ["cientifico", "profundo", "tiempo", "reflexivo"] },
+            { title: "¿Por qué hay algo en vez de nada?", url: "https://meditacionesmodernas.com/2025/05/12/por-que-hay-algo-en-vez-de-nada/", category: "Universo y realidad", tags: ["existencial", "profundo", "tiempo", "reflexivo"] },
+            
+            // CONOCIMIENTO Y CIENCIA
+            { title: "¿Cuáles son los límites del conocimiento?", url: "https://meditacionesmodernas.com/2026/01/24/cuales-son-los-limites-del-conocimiento-humano/", category: "Conocimiento y ciencia", tags: ["cientifico", "profundo", "mente", "curioso"] },
+            { title: "Historia del pensamiento científico", url: "https://meditacionesmodernas.com/2025/12/31/la-ciencia-como-traduccion-del-universo/", category: "Conocimiento y ciencia", tags: ["cientifico", "historico", "humanidad", "curioso"] },
+            { title: "¿Las matemáticas se inventan o se descubren?", url: "https://meditacionesmodernas.com/2025/05/12/las-matematicas-se-inventan-o-se-descubren/", category: "Conocimiento y ciencia", tags: ["cientifico", "profundo", "tiempo", "reflexivo"] },
+            { title: "Como desarrollar pensamiento crítico", url: "https://meditacionesmodernas.com/2025/05/02/pensamiento-critico/", category: "Conocimiento y ciencia", tags: ["practico", "aplicable", "mente", "inquieto"] },
+            
+            // BIOLOGÍA Y EVOLUCIÓN
+            { title: "Abiogénesis: ¿Cómo surgió la vida en el planeta?", url: "https://meditacionesmodernas.com/2026/01/03/abiogenesis-como-surgio-la-vida-en-el-planeta/", category: "Biología y evolución", tags: ["cientifico", "sorprendente", "vida", "curioso"] },
+            { title: "¿Somos egoístas o altruistas por naturaleza?", url: "https://meditacionesmodernas.com/2025/05/21/somos-egoistas-o-altruistas-por-naturaleza/", category: "Biología y evolución", tags: ["cientifico", "sorprendente", "vida", "reflexivo"] },
+            { title: "Evolución: supervivencia y reproducción", url: "https://meditacionesmodernas.com/2025/06/09/evolucion-reproduccion-y-supervivencia/", category: "Biología y evolución", tags: ["cientifico", "profundo", "vida", "curioso"] },
+            { title: "¿Qué nos diferencia del resto de las especies?", url: "https://meditacionesmodernas.com/2025/07/26/que-nos-diferencia-del-resto-de-las-especies/", category: "Biología y evolución", tags: ["cientifico", "sorprendente", "vida", "curioso"] },
+            { title: "La paradoja de Fermi: ¿Estamos solos en el universo?", url: "https://meditacionesmodernas.com/2025/08/12/explorando-la-vida-extraterrestre/", category: "Biología y evolución", tags: ["cientifico", "sorprendente", "vida", "abierto"] },
+            
+            // EMOCIONES HUMANAS
+            { title: "¿Cuánto dinero se necesita para ser feliz?", url: "https://meditacionesmodernas.com/2025/05/02/el-dinero-da-la-felicidad/", category: "Emociones humanas", tags: ["practico", "sorprendente", "mente", "inquieto"] },
+            { title: "Estrategias para Vivir con Más Felicidad", url: "https://meditacionesmodernas.com/2025/06/25/estrategias-mentales-para-ser-mas-feliz/", category: "Emociones humanas", tags: ["practico", "aplicable", "mente", "inquieto"] },
+            { title: "¿Por qué cuesta tanto cambiar?", url: "https://meditacionesmodernas.com/2025/06/19/por-que-cuesta-tanto-cambiar/", category: "Emociones humanas", tags: ["practico", "aplicable", "mente", "reflexivo"] },
+            { title: "Cómo Mantener Tus Valores en un Mundo Caótico", url: "https://meditacionesmodernas.com/2025/07/22/cuando-todo-se-tambalea-los-valores-son-el-ancla/", category: "Emociones humanas", tags: ["practico", "aplicable", "mente", "inquieto"] },
+            { title: "El miedo: ¿enemigo o aliado?", url: "https://meditacionesmodernas.com/2025/07/12/miedo-enemigo-o-aliado/", category: "Emociones humanas", tags: ["practico", "profundo", "mente", "reflexivo"] },
+            
+            // SOCIEDAD Y CULTURA
+            { title: "Ficciones Colectivas: La Base Invisible de Nuestra Sociedad", url: "https://meditacionesmodernas.com/2025/08/07/ficciones-colectivas/", category: "Sociedad y cultura", tags: ["social", "sorprendente", "humanidad", "curioso"] },
+            { title: "Lo que nos une a todos los seres humanos", url: "https://meditacionesmodernas.com/2026/01/17/lo-que-nos-une-a-todos-los-seres-humanos/", category: "Sociedad y cultura", tags: ["social", "profundo", "humanidad", "reflexivo"] },
+            { title: "Evolución de los sistemas económicos", url: "https://meditacionesmodernas.com/2025/09/21/modelos-economicos-a-lo-largo-de-la-historia/", category: "Sociedad y cultura", tags: ["social", "historico", "humanidad", "curioso"] },
+            { title: "¿Existen culturas superiores a otras?", url: "https://meditacionesmodernas.com/2025/09/24/existen-culturas-superiores-a-otras/", category: "Sociedad y cultura", tags: ["social", "profundo", "humanidad", "reflexivo"] },
+            { title: "Teoría de Juegos", url: "https://meditacionesmodernas.com/2026/02/01/teoria-de-juegos/", category: "Sociedad y cultura", tags: ["social", "sorprendente", "humanidad", "curioso"] },
+            
+            // SALUD, MENTE Y CONCIENCIA
+            { title: "Mindfulness y bienestar", url: "https://meditacionesmodernas.com/2025/04/28/mindfulness-y-bienestar/", category: "Salud, mente y conciencia", tags: ["practico", "aplicable", "mente", "reflexivo"] },
+            { title: "Sueño y salud", url: "https://meditacionesmodernas.com/2025/04/29/sueno-y-salud/", category: "Salud, mente y conciencia", tags: ["practico", "aplicable", "vida", "inquieto"] },
+            { title: "Actividad física y longevidad", url: "https://meditacionesmodernas.com/2025/04/28/ritmos-biologicos-y-ejercicio/", category: "Salud, mente y conciencia", tags: ["practico", "aplicable", "vida", "inquieto"] },
+            
+            // BITÁCORA PARA UNA INTELIGENCIA FUTURA
+            { title: "La civilización humana post-escasez", url: "https://meditacionesmodernas.com/2025/12/28/la-civilizacion-humana-post-escasez-que-hacemos-cuando-ya-no-hace-falta-hacer-nada/", category: "Bitácora para una IA futura", tags: ["existencial", "sorprendente", "humanidad", "abierto"] },
+            { title: "¿Y si todo el progreso humano solo buscara reducir el sufrimiento?", url: "https://meditacionesmodernas.com/2026/01/13/y-si-todo-el-progreso-humano-solo-buscara-sufrir-menos/", category: "Bitácora para una IA futura", tags: ["existencial", "profundo", "humanidad", "reflexivo"] },
+            { title: "Riesgos Existenciales: ¿Cómo podría desaparecer la humanidad?", url: "https://meditacionesmodernas.com/2025/05/02/como-podria-desaparecer-la-humanidad/", category: "Bitácora para una IA futura", tags: ["cientifico", "sorprendente", "humanidad", "abierto"] },
+        ];
+        
+        let currentQuestion = 1;
+        const totalQuestions = 4;
+        let answers = [];
+        
+        // Event listeners para opciones
+        document.querySelectorAll('.option').forEach(option => {
+            option.addEventListener('click', function() {
+                const question = this.closest('.question');
+                question.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                this.classList.add('selected');
+                
+                // Guardar respuesta
+                answers[currentQuestion - 1] = this.dataset.value;
+                
+                // Siguiente pregunta después de un delay
+                setTimeout(() => {
+                    if (currentQuestion < totalQuestions) {
+                        nextQuestion();
+                    } else {
+                        showResults();
+                    }
+                }, 400);
+            });
+        });
+        
+        function nextQuestion() {
+            document.querySelector(`.question[data-question="${currentQuestion}"]`).classList.remove('active');
+            currentQuestion++;
+            document.querySelector(`.question[data-question="${currentQuestion}"]`).classList.add('active');
+            updateProgress();
+        }
+        
+        function updateProgress() {
+            const progress = (currentQuestion / totalQuestions) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+        
+        function showResults() {
+            // Ocultar última pregunta
+            document.querySelector(`.question[data-question="${currentQuestion}"]`).classList.remove('active');
+            
+            // Calcular mejor artículo
+            const scored = articles.map(article => {
+                let score = 0;
+                answers.forEach(answer => {
+                    if (article.tags.includes(answer)) score += 1;
+                });
+                return { ...article, score };
+            });
+            
+            // Ordenar por score
+            scored.sort((a, b) => b.score - a.score);
+            
+            // Mostrar recomendación principal
+            const main = scored[0];
+            document.getElementById('rec-category').textContent = main.category;
+            document.getElementById('rec-title').textContent = main.title;
+            document.getElementById('rec-link').href = main.url;
+            
+            // Mostrar recomendaciones adicionales (3 siguientes)
+            const moreList = document.getElementById('more-articles');
+            moreList.innerHTML = '';
+            for (let i = 1; i <= 3; i++) {
+                const li = document.createElement('li');
+                li.innerHTML = `<a href="${scored[i].url}" target="_blank">${scored[i].title}</a>`;
+                moreList.appendChild(li);
+            }
+            
+            // Mostrar resultados
+            document.getElementById('results').classList.add('active');
+            document.getElementById('progress').style.width = '100%';
+        }
+        
+        function restartQuiz() {
+            currentQuestion = 1;
+            answers = [];
+            document.getElementById('results').classList.remove('active');
+            document.querySelectorAll('.question').forEach(q => q.classList.remove('active'));
+            document.querySelector('.question[data-question="1"]').classList.add('active');
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('progress').style.width = '0%';
+        }
+    </script>
+</body>
+</html>

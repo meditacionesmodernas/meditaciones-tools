@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cita del Día - Meditaciones Modernas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .quote-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 50px 40px;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            position: relative;
+        }
+        
+        .quote-mark {
+            font-size: 5em;
+            color: #667eea;
+            opacity: 0.2;
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            font-family: Georgia, serif;
+            line-height: 1;
+        }
+        
+        .quote-text {
+            font-size: 1.4em;
+            line-height: 1.6;
+            color: #1a1a2e;
+            margin-bottom: 25px;
+            font-style: italic;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .quote-source {
+            font-family: 'Segoe UI', sans-serif;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 30px;
+        }
+        
+        .quote-source a {
+            color: #667eea;
+            text-decoration: none;
+        }
+        
+        .quote-source a:hover {
+            text-decoration: underline;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-twitter {
+            background: #1DA1F2;
+            color: white;
+        }
+        
+        .btn-twitter:hover {
+            background: #0d8bd9;
+        }
+        
+        .btn-copy {
+            background: #f0f0f0;
+            color: #333;
+            border: 2px solid #ddd;
+        }
+        
+        .btn-copy:hover {
+            background: #e0e0e0;
+        }
+        
+        .btn-copy.copied {
+            background: #27ae60;
+            color: white;
+            border-color: #27ae60;
+        }
+        
+        .category-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 0.75em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.6s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @media (max-width: 500px) {
+            .quote-container {
+                padding: 40px 25px;
+            }
+            
+            .quote-text {
+                font-size: 1.2em;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+        
+        /* Widget mode - para sidebar */
+        .widget-mode .quote-container {
+            padding: 30px 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .widget-mode .quote-text {
+            font-size: 1.1em;
+        }
+        
+        .widget-mode .quote-mark {
+            font-size: 3em;
+        }
+    </style>
+</head>
+<body>
+    <div class="quote-container">
+        <span class="quote-mark">"</span>
+        <span class="category-badge" id="category">Cargando...</span>
+        <p class="quote-text" id="quote-text">Cargando cita...</p>
+        <p class="quote-source">
+            — De: <a id="article-link" href="#" target="_blank"><span id="article-title">Cargando...</span></a>
+        </p>
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="newQuote()">
+                🎲 Nueva cita
+            </button>
+            <button class="btn btn-twitter" onclick="shareTwitter()">
+                𝕏 Compartir
+            </button>
+            <button class="btn btn-copy" id="copy-btn" onclick="copyQuote()">
+                📋 Copiar
+            </button>
+        </div>
+    </div>
+    
+    <script>
+        const quotes = [
+            // FILOSOFÍA Y EXISTENCIA
+            {
+                text: "El sentido de la vida no se encuentra afuera. Se construye adentro.",
+                article: "¿Cuál es el sentido de la vida?",
+                url: "https://meditacionesmodernas.com/2025/05/01/el-sentido-de-la-vida/",
+                category: "Filosofía"
+            },
+            {
+                text: "Vivimos rodeados de ficciones que olvidamos que son ficciones. Reconocerlas no las destruye. Las hace más honestas.",
+                article: "Ficciones Colectivas",
+                url: "https://meditacionesmodernas.com/2025/08/07/ficciones-colectivas/",
+                category: "Sociedad"
+            },
+            {
+                text: "No juzgues jugadores. Entendé el juego. El comportamiento emerge de los incentivos, no de la moralidad.",
+                article: "Teoría de Juegos",
+                url: "https://meditacionesmodernas.com/2026/02/01/teoria-de-juegos/",
+                category: "Sociedad"
+            },
+            {
+                text: "La cooperación no nace de la bondad. Nace de la repetición. Cuando el juego se repite, traicionar deja de convenir.",
+                article: "Teoría de Juegos",
+                url: "https://meditacionesmodernas.com/2026/02/01/teoria-de-juegos/",
+                category: "Sociedad"
+            },
+            {
+                text: "Cambiar discursos no cambia resultados. Cambiar incentivos sí.",
+                article: "Teoría de Juegos",
+                url: "https://meditacionesmodernas.com/2026/02/01/teoria-de-juegos/",
+                category: "Sociedad"
+            },
+            {
+                text: "El ser humano puede soportar casi cualquier CÓMO si tiene un POR QUÉ.",
+                article: "¿Cuál es el sentido de la vida?",
+                url: "https://meditacionesmodernas.com/2025/05/01/el-sentido-de-la-vida/",
+                category: "Filosofía"
+            },
+            {
+                text: "No somos ni ángeles ni demonios. Somos estrategas flexibles adaptándose al entorno.",
+                article: "¿Somos egoístas o altruistas?",
+                url: "https://meditacionesmodernas.com/2025/05/21/somos-egoistas-o-altruistas-por-naturaleza/",
+                category: "Biología"
+            },
+            {
+                text: "La naturaleza humana no es una constante. Es una respuesta al entorno.",
+                article: "¿Somos egoístas o altruistas?",
+                url: "https://meditacionesmodernas.com/2025/05/21/somos-egoistas-o-altruistas-por-naturaleza/",
+                category: "Biología"
+            },
+            {
+                text: "El dinero compra opciones, no felicidad. Y después de cierto umbral, la curva se aplana.",
+                article: "¿El dinero da la felicidad?",
+                url: "https://meditacionesmodernas.com/2025/05/02/el-dinero-da-la-felicidad/",
+                category: "Emociones"
+            },
+            {
+                text: "No importa tanto cuánto tenés. Importa cuánto tenés comparado con tu entorno.",
+                article: "¿El dinero da la felicidad?",
+                url: "https://meditacionesmodernas.com/2025/05/02/el-dinero-da-la-felicidad/",
+                category: "Emociones"
+            },
+            
+            // UNIVERSO Y TIEMPO
+            {
+                text: "Si el tiempo fuera circular, cada momento sería eterno. Lo que hacés hoy, lo harás infinitas veces.",
+                article: "¿El tiempo es circular o lineal?",
+                url: "https://meditacionesmodernas.com/2025/08/18/y-si-el-tiempo-es-circular-en-vez-de-lineal/",
+                category: "Universo"
+            },
+            {
+                text: "El universo tiene borrosidad incorporada. No es un problema de instrumentos. Es una propiedad de la realidad.",
+                article: "Los límites del conocimiento",
+                url: "https://meditacionesmodernas.com/2026/01/24/cuales-son-los-limites-del-conocimiento-humano/",
+                category: "Ciencia"
+            },
+            {
+                text: "La ciencia no es la herramienta para eliminar el misterio. Es la herramienta para saber dónde empieza.",
+                article: "Los límites del conocimiento",
+                url: "https://meditacionesmodernas.com/2026/01/24/cuales-son-los-limites-del-conocimiento-humano/",
+                category: "Ciencia"
+            },
+            {
+                text: "¿Por qué hay algo en vez de nada? Es la pregunta más elemental de todas. Y nadie la ha respondido.",
+                article: "¿Por qué hay algo en vez de nada?",
+                url: "https://meditacionesmodernas.com/2025/05/12/por-que-hay-algo-en-vez-de-nada/",
+                category: "Universo"
+            },
+            
+            // HUMANIDAD Y CONEXIÓN
+            {
+                text: "Antes de ser argentinos, chinos o nigerianos... somos humanos. Compartimos el 99.9% del ADN.",
+                article: "Lo que nos une como humanos",
+                url: "https://meditacionesmodernas.com/2026/01/17/lo-que-nos-une-a-todos-los-seres-humanos/",
+                category: "Sociedad"
+            },
+            {
+                text: "Todas las culturas tienen familia, arte, rituales de paso y preguntas sobre el origen. Lo compartido es más que lo diferente.",
+                article: "Lo que nos une como humanos",
+                url: "https://meditacionesmodernas.com/2026/01/17/lo-que-nos-une-a-todos-los-seres-humanos/",
+                category: "Sociedad"
+            },
+            {
+                text: "Los tiempos difíciles crean hombres fuertes. Los hombres fuertes crean tiempos fáciles. Los tiempos fáciles crean hombres débiles.",
+                article: "El sentido de la vida",
+                url: "https://meditacionesmodernas.com/2025/05/01/el-sentido-de-la-vida/",
+                category: "Filosofía"
+            },
+            
+            // EVOLUCIÓN Y VIDA
+            {
+                text: "La vida no tiene un sentido trascendental. Pero eso nos libera para crear uno propio.",
+                article: "¿Cuál es el sentido de la vida?",
+                url: "https://meditacionesmodernas.com/2025/05/01/el-sentido-de-la-vida/",
+                category: "Filosofía"
+            },
+            {
+                text: "Lo que parece altruismo puro muchas veces es inversión social: te ayudo hoy esperando que me ayudes mañana.",
+                article: "¿Somos egoístas o altruistas?",
+                url: "https://meditacionesmodernas.com/2025/05/21/somos-egoistas-o-altruistas-por-naturaleza/",
+                category: "Biología"
+            },
+            {
+                text: "En un mundo que enfatiza las diferencias, recordar lo común es un acto político.",
+                article: "Lo que nos une como humanos",
+                url: "https://meditacionesmodernas.com/2026/01/17/lo-que-nos-une-a-todos-los-seres-humanos/",
+                category: "Sociedad"
+            },
+            
+            // PRÁCTICOS
+            {
+                text: "Cómo gastás importa más que cuánto tenés. Experiencias > Objetos.",
+                article: "¿El dinero da la felicidad?",
+                url: "https://meditacionesmodernas.com/2025/05/02/el-dinero-da-la-felicidad/",
+                category: "Emociones"
+            },
+            {
+                text: "El miedo no es tu enemigo. Es información. Escuchalo antes de descartarlo.",
+                article: "El miedo: ¿enemigo o aliado?",
+                url: "https://meditacionesmodernas.com/2025/07/12/miedo-enemigo-o-aliado/",
+                category: "Emociones"
+            },
+            {
+                text: "Cuando todo se tambalea, los valores son el ancla. No las circunstancias.",
+                article: "Mantener tus valores en el caos",
+                url: "https://meditacionesmodernas.com/2025/07/22/cuando-todo-se-tambalea-los-valores-son-el-ancla/",
+                category: "Emociones"
+            },
+        ];
+        
+        let currentQuote = null;
+        
+        function getRandomQuote() {
+            const randomIndex = Math.floor(Math.random() * quotes.length);
+            return quotes[randomIndex];
+        }
+        
+        function displayQuote(quote) {
+            const quoteText = document.getElementById('quote-text');
+            const articleTitle = document.getElementById('article-title');
+            const articleLink = document.getElementById('article-link');
+            const category = document.getElementById('category');
+            const container = document.querySelector('.quote-container');
+            
+            // Animación
+            container.classList.remove('fade-in');
+            void container.offsetWidth; // Trigger reflow
+            container.classList.add('fade-in');
+            
+            quoteText.textContent = quote.text;
+            articleTitle.textContent = quote.article;
+            articleLink.href = quote.url;
+            category.textContent = quote.category;
+            
+            currentQuote = quote;
+            
+            // Reset copy button
+            const copyBtn = document.getElementById('copy-btn');
+            copyBtn.classList.remove('copied');
+            copyBtn.innerHTML = '📋 Copiar';
+        }
+        
+        function newQuote() {
+            const quote = getRandomQuote();
+            displayQuote(quote);
+        }
+        
+        function shareTwitter() {
+            if (!currentQuote) return;
+            const text = `"${currentQuote.text}"\n\n— Meditaciones Modernas`;
+            const url = currentQuote.url;
+            const twitterUrl = `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}&url=${encodeURIComponent(url)}`;
+            window.open(twitterUrl, '_blank');
+        }
+        
+        function copyQuote() {
+            if (!currentQuote) return;
+            const text = `"${currentQuote.text}"\n\n— De: ${currentQuote.article}\n${currentQuote.url}`;
+            navigator.clipboard.writeText(text).then(() => {
+                const copyBtn = document.getElementById('copy-btn');
+                copyBtn.classList.add('copied');
+                copyBtn.innerHTML = '✓ Copiado';
+                setTimeout(() => {
+                    copyBtn.classList.remove('copied');
+                    copyBtn.innerHTML = '📋 Copiar';
+                }, 2000);
+            });
+        }
+        
+        // Mostrar cita inicial
+        newQuote();
+    </script>
+</body>
+</html>
