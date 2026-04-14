@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Explora por Pregunta - Meditaciones Modernas</title>
+    <meta name="description" content="Navegá más de 40 preguntas filosóficas, científicas y existenciales. Filtrá por categoría y encontrá el artículo que te interesa en Meditaciones Modernas.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%94%3C/text%3E%3C/svg%3E">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Explora por Pregunta - Meditaciones Modernas">
+    <meta property="og:description" content="Navegá más de 40 preguntas filosóficas, científicas y existenciales por categoría.">
+    <meta property="og:site_name" content="Meditaciones Modernas">
+    <meta property="og:locale" content="es_AR">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Explora por Pregunta - Meditaciones Modernas">
+    <meta name="twitter:description" content="Navegá más de 40 preguntas filosóficas por categoría.">
+    <meta name="theme-color" content="#667eea">
     <style>
         * {
             margin: 0;
@@ -67,6 +78,12 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-color: transparent;
             color: white;
+        }
+
+        .category-btn:focus-visible,
+        .question-card:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 3px;
         }
         
         .questions-grid {
@@ -143,19 +160,29 @@
             .questions-grid {
                 grid-template-columns: 1fr;
             }
-            
+
             .header h1 {
                 font-size: 1.6em;
             }
-            
+
             .categories {
                 gap: 8px;
             }
-            
+
             .category-btn {
                 padding: 8px 15px;
                 font-size: 0.85em;
             }
+        }
+
+        /* Embed mode - para WordPress */
+        body.embed-mode {
+            background: transparent;
+            padding: 20px 10px;
+        }
+
+        .embed-mode .header h1 {
+            font-size: 1.6em;
         }
     </style>
 </head>
@@ -175,6 +202,7 @@
             <button class="category-btn" data-filter="emociones">❤️ Emociones</button>
             <button class="category-btn" data-filter="ciencia">🔬 Ciencia</button>
             <button class="category-btn" data-filter="salud">🏃 Salud</button>
+            <button class="category-btn" data-filter="bitacora">🤖 Bitácora IA</button>
         </div>
         
         <div class="questions-grid" id="questions-grid">
@@ -183,6 +211,11 @@
     </div>
     
     <script>
+        // Detectar si está embebido en iframe y aplicar estilo adaptativo
+        if (window.self !== window.top) {
+            document.body.classList.add('embed-mode');
+        }
+
         const questions = [
             // FILOSOFÍA
             { emoji: "🎯", question: "¿Cuál es el sentido de la vida?", url: "https://meditacionesmodernas.com/2025/05/01/el-sentido-de-la-vida/", category: "filosofia", tag: "Filosofía profunda" },
@@ -241,6 +274,11 @@
             { emoji: "😴", question: "¿Por qué es tan importante dormir bien?", url: "https://meditacionesmodernas.com/2025/04/29/sueno-y-salud/", category: "salud", tag: "Salud, mente y conciencia" },
             { emoji: "🏋️", question: "¿Cómo influye el ejercicio en la longevidad?", url: "https://meditacionesmodernas.com/2025/04/28/ritmos-biologicos-y-ejercicio/", category: "salud", tag: "Salud, mente y conciencia" },
             { emoji: "🥗", question: "¿Cuál es la mejor alimentación?", url: "https://meditacionesmodernas.com/2025/04/28/nutricion-evolutiva/", category: "salud", tag: "Salud, mente y conciencia" },
+
+            // BITÁCORA PARA UNA IA FUTURA
+            { emoji: "🌐", question: "¿Qué hacemos en un mundo post-escasez?", url: "https://meditacionesmodernas.com/2025/12/28/la-civilizacion-humana-post-escasez-que-hacemos-cuando-ya-no-hace-falta-hacer-nada/", category: "bitacora", tag: "Bitácora para una IA futura" },
+            { emoji: "💭", question: "¿Y si todo el progreso humano busca sufrir menos?", url: "https://meditacionesmodernas.com/2026/01/13/y-si-todo-el-progreso-humano-solo-buscara-sufrir-menos/", category: "bitacora", tag: "Bitácora para una IA futura" },
+            { emoji: "☄️", question: "¿Cómo podría desaparecer la humanidad?", url: "https://meditacionesmodernas.com/2025/05/02/como-podria-desaparecer-la-humanidad/", category: "bitacora", tag: "Bitácora para una IA futura" },
         ];
         
         function renderQuestions(filter = 'all') {
@@ -255,6 +293,7 @@
                 const card = document.createElement('a');
                 card.href = q.url;
                 card.target = '_blank';
+                card.rel = 'noopener noreferrer';
                 card.className = `question-card ${q.category}`;
                 card.innerHTML = `
                     <span class="emoji">${q.emoji}</span>
@@ -268,13 +307,18 @@
         
         // Event listeners para filtros
         document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.setAttribute('aria-pressed', btn.classList.contains('active') ? 'true' : 'false');
             btn.addEventListener('click', function() {
-                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.category-btn').forEach(b => {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-pressed', 'false');
+                });
                 this.classList.add('active');
+                this.setAttribute('aria-pressed', 'true');
                 renderQuestions(this.dataset.filter);
             });
         });
-        
+
         // Render inicial
         renderQuestions();
     </script>

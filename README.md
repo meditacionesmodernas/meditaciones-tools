@@ -8,7 +8,7 @@ Herramientas interactivas para el blog [meditacionesmodernas.com](https://medita
 |---------|-------------|
 | `index.html` | Página principal con links a las herramientas |
 | `quiz.html` | Quiz recomendador de artículos |
-| `explorador.html` | Navegación por preguntas filosóficas |
+| `explorador.html` | Navegación por preguntas filosóficas (+45 preguntas, filtrables por categoría) |
 | `citas.html` | Generador de citas compartibles |
 
 ---
