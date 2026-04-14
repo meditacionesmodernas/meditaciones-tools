@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cita del Día - Meditaciones Modernas</title>
+    <meta name="description" content="Citas para reflexionar y compartir, extraídas de los artículos de Meditaciones Modernas. Generá una nueva cada vez.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%AC%3C/text%3E%3C/svg%3E">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Cita del Día - Meditaciones Modernas">
+    <meta property="og:description" content="Citas para reflexionar y compartir, extraídas de los artículos de Meditaciones Modernas.">
+    <meta property="og:site_name" content="Meditaciones Modernas">
+    <meta property="og:locale" content="es_AR">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Cita del Día - Meditaciones Modernas">
+    <meta name="twitter:description" content="Citas para reflexionar y compartir.">
+    <meta name="theme-color" content="#1a1a2e">
     <style>
         * {
             margin: 0;
@@ -122,6 +133,12 @@
             color: white;
             border-color: #27ae60;
         }
+
+        .btn:focus-visible,
+        .quote-source a:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 3px;
+        }
         
         .category-badge {
             display: inline-block;
@@ -164,7 +181,13 @@
             }
         }
         
-        /* Widget mode - para sidebar */
+        /* Widget mode - para sidebar / embed en WordPress */
+        body.widget-mode {
+            background: transparent;
+            min-height: auto;
+            padding: 10px;
+        }
+
         .widget-mode .quote-container {
             padding: 30px 25px;
             box-shadow: 0 5px 15px rgba(0,0,0,0.1);
@@ -185,7 +208,7 @@
         <span class="category-badge" id="category">Cargando...</span>
         <p class="quote-text" id="quote-text">Cargando cita...</p>
         <p class="quote-source">
-            — De: <a id="article-link" href="#" target="_blank"><span id="article-title">Cargando...</span></a>
+            — De: <a id="article-link" href="#" target="_blank" rel="noopener noreferrer"><span id="article-title">Cargando...</span></a>
         </p>
         <div class="buttons">
             <button class="btn btn-primary" onclick="newQuote()">
@@ -201,6 +224,11 @@
     </div>
     
     <script>
+        // Detectar si está embebido en iframe y aplicar estilo adaptativo
+        if (window.self !== window.top) {
+            document.body.classList.add('widget-mode');
+        }
+
         const quotes = [
             // FILOSOFÍA Y EXISTENCIA
             {
@@ -352,10 +380,15 @@
         ];
         
         let currentQuote = null;
-        
+
         function getRandomQuote() {
-            const randomIndex = Math.floor(Math.random() * quotes.length);
-            return quotes[randomIndex];
+            // Si solo hay una cita, devolverla; si no, evitar repetir la actual
+            if (quotes.length <= 1) return quotes[0];
+            let next;
+            do {
+                next = quotes[Math.floor(Math.random() * quotes.length)];
+            } while (currentQuote && next.text === currentQuote.text);
+            return next;
         }
         
         function displayQuote(quote) {
@@ -399,15 +432,40 @@
         function copyQuote() {
             if (!currentQuote) return;
             const text = `"${currentQuote.text}"\n\n— De: ${currentQuote.article}\n${currentQuote.url}`;
-            navigator.clipboard.writeText(text).then(() => {
-                const copyBtn = document.getElementById('copy-btn');
+            const copyBtn = document.getElementById('copy-btn');
+
+            const showCopied = () => {
                 copyBtn.classList.add('copied');
                 copyBtn.innerHTML = '✓ Copiado';
                 setTimeout(() => {
                     copyBtn.classList.remove('copied');
                     copyBtn.innerHTML = '📋 Copiar';
                 }, 2000);
-            });
+            };
+
+            const fallbackCopy = () => {
+                // Fallback para navegadores viejos o contextos no seguros (http)
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showCopied();
+                } catch (err) {
+                    copyBtn.innerHTML = '⚠️ No se pudo copiar';
+                    setTimeout(() => { copyBtn.innerHTML = '📋 Copiar'; }, 2000);
+                }
+                document.body.removeChild(textarea);
+            };
+
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(showCopied).catch(fallbackCopy);
+            } else {
+                fallbackCopy();
+            }
         }
         
         // Mostrar cita inicial

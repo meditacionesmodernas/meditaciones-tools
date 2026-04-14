@@ -4,6 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>¿Qué artículo deberías leer? - Meditaciones Modernas</title>
+    <meta name="description" content="Respondé 4 preguntas rápidas y descubrí qué artículo de Meditaciones Modernas deberías leer hoy. Recomendación personalizada según tus intereses.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A7%A0%3C/text%3E%3C/svg%3E">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Quiz: ¿Qué artículo deberías leer? - Meditaciones Modernas">
+    <meta property="og:description" content="Respondé 4 preguntas rápidas y descubrí qué artículo deberías leer. Recomendación personalizada.">
+    <meta property="og:site_name" content="Meditaciones Modernas">
+    <meta property="og:locale" content="es_AR">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Quiz: ¿Qué artículo deberías leer? - Meditaciones Modernas">
+    <meta name="twitter:description" content="Respondé 4 preguntas rápidas y descubrí qué artículo deberías leer.">
+    <meta name="theme-color" content="#1a1a2e">
     <style>
         * {
             margin: 0;
@@ -99,14 +110,22 @@
             font-size: 1em;
             color: #333;
             text-align: left;
+            width: 100%;
+            font-family: inherit;
+            display: block;
         }
-        
+
         .option:hover {
             border-color: #667eea;
             background: #f0f0ff;
             transform: translateX(5px);
         }
-        
+
+        .option:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 2px;
+        }
+
         .option.selected {
             border-color: #667eea;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -208,6 +227,12 @@
             background: #667eea;
             color: white;
         }
+
+        .restart-btn:focus-visible,
+        .recommendation a:focus-visible {
+            outline: 3px solid #667eea;
+            outline-offset: 3px;
+        }
         
         .category-tag {
             display: inline-block;
@@ -220,12 +245,12 @@
         }
         
         /* Embed mode - para WordPress */
-        .embed-mode {
+        body.embed-mode {
             background: transparent;
             min-height: auto;
-            padding: 0;
+            padding: 10px;
         }
-        
+
         .embed-mode .quiz-container {
             box-shadow: 0 5px 20px rgba(0,0,0,0.1);
         }
@@ -244,45 +269,45 @@
         
         <!-- Pregunta 1 -->
         <div class="question active" data-question="1">
-            <h2>¿Qué tipo de preguntas te quitan el sueño?</h2>
-            <div class="options">
-                <div class="option" data-value="existencial">🌌 Las grandes preguntas: ¿Qué sentido tiene todo? ¿Por qué existimos?</div>
-                <div class="option" data-value="practico">💡 Cómo vivir mejor: ser más feliz, tomar mejores decisiones</div>
-                <div class="option" data-value="cientifico">🔬 Entender cómo funciona el universo y la naturaleza</div>
-                <div class="option" data-value="social">🌍 Cómo funciona la sociedad, la economía, la cultura</div>
+            <h2 id="q1-title">¿Qué tipo de preguntas te quitan el sueño?</h2>
+            <div class="options" role="radiogroup" aria-labelledby="q1-title">
+                <button type="button" class="option" data-value="existencial">🌌 Las grandes preguntas: ¿Qué sentido tiene todo? ¿Por qué existimos?</button>
+                <button type="button" class="option" data-value="practico">💡 Cómo vivir mejor: ser más feliz, tomar mejores decisiones</button>
+                <button type="button" class="option" data-value="cientifico">🔬 Entender cómo funciona el universo y la naturaleza</button>
+                <button type="button" class="option" data-value="social">🌍 Cómo funciona la sociedad, la economía, la cultura</button>
             </div>
         </div>
-        
+
         <!-- Pregunta 2 -->
         <div class="question" data-question="2">
-            <h2>Cuando leés algo, preferís que sea:</h2>
-            <div class="options">
-                <div class="option" data-value="profundo">📚 Profundo y filosófico, que me haga pensar días</div>
-                <div class="option" data-value="aplicable">🛠️ Práctico y aplicable a mi vida diaria</div>
-                <div class="option" data-value="sorprendente">🤯 Sorprendente, que cambie mi forma de ver las cosas</div>
-                <div class="option" data-value="historico">📜 Que me cuente una historia o evolución de algo</div>
+            <h2 id="q2-title">Cuando leés algo, preferís que sea:</h2>
+            <div class="options" role="radiogroup" aria-labelledby="q2-title">
+                <button type="button" class="option" data-value="profundo">📚 Profundo y filosófico, que me haga pensar días</button>
+                <button type="button" class="option" data-value="aplicable">🛠️ Práctico y aplicable a mi vida diaria</button>
+                <button type="button" class="option" data-value="sorprendente">🤯 Sorprendente, que cambie mi forma de ver las cosas</button>
+                <button type="button" class="option" data-value="historico">📜 Que me cuente una historia o evolución de algo</button>
             </div>
         </div>
-        
+
         <!-- Pregunta 3 -->
         <div class="question" data-question="3">
-            <h2>¿Cuál de estos temas te atrae más ahora mismo?</h2>
-            <div class="options">
-                <div class="option" data-value="tiempo">⏳ El tiempo, la realidad, el universo</div>
-                <div class="option" data-value="mente">🧠 La mente, las emociones, la conciencia</div>
-                <div class="option" data-value="vida">🧬 La vida, la evolución, la biología</div>
-                <div class="option" data-value="humanidad">👥 La humanidad, la historia, el futuro</div>
+            <h2 id="q3-title">¿Cuál de estos temas te atrae más ahora mismo?</h2>
+            <div class="options" role="radiogroup" aria-labelledby="q3-title">
+                <button type="button" class="option" data-value="tiempo">⏳ El tiempo, la realidad, el universo</button>
+                <button type="button" class="option" data-value="mente">🧠 La mente, las emociones, la conciencia</button>
+                <button type="button" class="option" data-value="vida">🧬 La vida, la evolución, la biología</button>
+                <button type="button" class="option" data-value="humanidad">👥 La humanidad, la historia, el futuro</button>
             </div>
         </div>
-        
+
         <!-- Pregunta 4 -->
         <div class="question" data-question="4">
-            <h2>¿Cómo te sentís últimamente?</h2>
-            <div class="options">
-                <div class="option" data-value="curioso">🔍 Curioso/a, con ganas de aprender cosas nuevas</div>
-                <div class="option" data-value="reflexivo">🪷 Reflexivo/a, necesito pausar y pensar</div>
-                <div class="option" data-value="inquieto">⚡ Inquieto/a, buscando respuestas o dirección</div>
-                <div class="option" data-value="abierto">🌈 Abierto/a a que me sorprendan</div>
+            <h2 id="q4-title">¿Cómo te sentís últimamente?</h2>
+            <div class="options" role="radiogroup" aria-labelledby="q4-title">
+                <button type="button" class="option" data-value="curioso">🔍 Curioso/a, con ganas de aprender cosas nuevas</button>
+                <button type="button" class="option" data-value="reflexivo">🪷 Reflexivo/a, necesito pausar y pensar</button>
+                <button type="button" class="option" data-value="inquieto">⚡ Inquieto/a, buscando respuestas o dirección</button>
+                <button type="button" class="option" data-value="abierto">🌈 Abierto/a a que me sorprendan</button>
             </div>
         </div>
         
@@ -294,7 +319,7 @@
             <div class="recommendation" id="main-recommendation">
                 <span class="category-tag" id="rec-category"></span>
                 <h3 id="rec-title"></h3>
-                <a id="rec-link" href="#" target="_blank">Leer artículo →</a>
+                <a id="rec-link" href="#" target="_blank" rel="noopener noreferrer">Leer artículo →</a>
             </div>
             
             <div class="more-recommendations">
@@ -307,6 +332,11 @@
     </div>
     
     <script>
+        // Detectar si está embebido en iframe y aplicar estilo adaptativo
+        if (window.self !== window.top) {
+            document.body.classList.add('embed-mode');
+        }
+
         // Base de datos de artículos
         const articles = [
             // FILOSOFÍA PROFUNDA - Existencial
@@ -428,7 +458,7 @@
             moreList.innerHTML = '';
             for (let i = 1; i <= 3; i++) {
                 const li = document.createElement('li');
-                li.innerHTML = `<a href="${scored[i].url}" target="_blank">${scored[i].title}</a>`;
+                li.innerHTML = `<a href="${scored[i].url}" target="_blank" rel="noopener noreferrer">${scored[i].title}</a>`;
                 moreList.appendChild(li);
             }
             
